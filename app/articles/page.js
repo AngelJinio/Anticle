@@ -34,10 +34,59 @@ export default function ArticlesPage() {
     loadPage();
   }, []);
 
+  const refreshArticles = async () => {
+    const { data, error } = await supabase
+      .from("articles")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      setMessage(error.message);
+    } else {
+      setArticles(data || []);
+    }
+  };
+
+  // ✅ FIXED DELETE FUNCTION
+  const handleDeleteArticle = async (articleId) => {
+    setMessage("");
+
+    if (userEmail !== "admin@email.com") {
+      setMessage("Only admin can delete articles.");
+      return;
+    }
+
+    // 🔥 delete comments first (prevents error)
+    const { error: commentError } = await supabase
+      .from("comments")
+      .delete()
+      .eq("article_id", articleId);
+
+    if (commentError) {
+      setMessage(commentError.message);
+      return;
+    }
+
+    // 🔥 then delete article
+    const { error } = await supabase
+      .from("articles")
+      .delete()
+      .eq("id", articleId);
+
+    if (error) {
+      setMessage(error.message);
+    } else {
+      setMessage("Article deleted successfully.");
+      refreshArticles();
+    }
+  };
+
   return (
     <main className="min-h-screen bg-[#EEC9FF] px-6 py-10">
       <div className="max-w-4xl mx-auto">
-        <div className="rounded-2xl p-8 text-center bg-gradient-to-br from-pink-200 via-purple-200 to-purple-300 shadow-[0_10px_40px_rgba(181,123,189,0.3)] mb-8">
+
+        {/* HEADER */}
+        <div className="rounded-2xl p-8 text-center bg-gradient-to-br from-pink-200 via-purple-200 to-purple-300 shadow mb-8">
           <h1 className="text-4xl font-bold text-[#5a3e5c] mb-3">
             ANTICLE Articles
           </h1>
@@ -49,53 +98,68 @@ export default function ArticlesPage() {
           {userEmail === "admin@email.com" && (
             <Link
               href="/admin"
-              className="inline-block bg-white text-[#5a3e5c] px-8 py-3 rounded-full font-medium border border-white hover:bg-gray-100 transition"
+              className="inline-block bg-white text-[#5a3e5c] px-6 py-2 rounded-full border hover:bg-gray-100"
             >
               Post New Article
             </Link>
           )}
         </div>
 
+        {/* MESSAGE */}
         {message && (
           <p className="text-center text-[#5a3e5c] mb-4">{message}</p>
         )}
 
+        {/* ARTICLES */}
         {articles.length === 0 ? (
-          <div className="rounded-2xl p-8 text-center bg-white/80 shadow-lg">
-            <p className="text-[#5a3e5c]">No articles posted yet.</p>
+          <div className="bg-white/80 p-6 rounded-xl text-center">
+            <p className="text-[#5a3e5c]">No articles yet.</p>
           </div>
         ) : (
           <div className="space-y-5">
             {articles.map((article) => (
-              <Link
+              <div
                 key={article.id}
-                href={`/articles/${article.id}`}
-                className="block rounded-2xl p-6 bg-white/80 shadow-lg hover:shadow-xl transition"
+                className="bg-white/80 p-6 rounded-xl"
               >
-                <h2 className="text-2xl font-bold text-[#5a3e5c] mb-2">
-                  {article.title}
-                </h2>
+                <Link href={`/articles/${article.id}`}>
+                  <h2 className="text-2xl font-bold text-[#5a3e5c] mb-2">
+                    {article.title}
+                  </h2>
 
-                <p className="text-[#6b4e6d] mb-3 line-clamp-2">
-                  {article.content}
-                </p>
+                  <p className="text-[#6b4e6d] mb-2 line-clamp-2">
+                    {article.content}
+                  </p>
 
-                <p className="text-sm text-[#8e5a95]">
-                  Posted by {article.author_email}
-                </p>
-              </Link>
+                  <p className="text-sm text-[#8e5a95]">
+                    Posted by {article.author_email}
+                  </p>
+                </Link>
+
+                {/* ✅ ADMIN DELETE BUTTON */}
+                {userEmail === "admin@email.com" && (
+                  <button
+                    onClick={() => handleDeleteArticle(article.id)}
+                    className="mt-4 bg-red-500 text-white px-4 py-2 rounded-full text-sm hover:bg-red-600"
+                  >
+                    Delete Article
+                  </button>
+                )}
+              </div>
             ))}
           </div>
         )}
 
+        {/* BACK */}
         <div className="text-center mt-8">
           <Link
             href="/dashboard"
-            className="inline-block bg-[#b57bbd] text-white px-8 py-3 rounded-full font-medium hover:bg-[#9d5fa6] transition"
+            className="bg-[#b57bbd] text-white px-6 py-2 rounded-full"
           >
             Back to Dashboard
           </Link>
         </div>
+
       </div>
     </main>
   );
