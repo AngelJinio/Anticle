@@ -49,12 +49,22 @@ export default function DashboardPage() {
             Logged in as: <span className="font-semibold">{email}</span>
         </p>
 
-        <button
-          onClick={handleLogout}
-          className="bg-[#b57bbd] text-white px-8 py-3 rounded-full font-medium hover:bg-[#9d5fa6] transition"
-        >
-          Logout
-        </button>
+        <div className="flex flex-col gap-3 items-center">
+
+          <a
+            href="/articles"
+            className="bg-[#b57bbd] text-white px-8 py-3 rounded-full font-medium hover:bg-[#9d5fa6] transition"
+          >
+            Read Articles
+          </a>
+
+          <button
+            onClick={handleLogout}
+            className="bg-white text-[#5a3e5c] px-8 py-3 rounded-full font-medium border border-white hover:bg-gray-100 transition"
+          >
+            Logout
+          </button>
+        </div>
       </div>
     </main>
   );

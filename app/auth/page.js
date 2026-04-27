@@ -10,19 +10,20 @@ export default function AuthPage() {
   const [message, setMessage] = useState("");
 
   const handleLogin = async () => {
-    setMessage("");
+  setMessage("");
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
 
-    if (error) {
-      setMessage(error.message);
-    } else {
+  if (error) {
+    setMessage(error.message);
+  } else {
       window.location.href = "/dashboard";
     }
-  };
+  }
+
 
   return (
     <main className="min-h-screen bg-[#C885FF] flex items-center justify-center px-6">
